@@ -19,6 +19,30 @@ export function Intro({ onDone }: { onDone: () => void }) {
     setSoundOn(next);
   };
 
+  // Coba nyalain suara dari awal. Browser bolehin kalau situs ini udah
+  // pernah diputar bersuara / ada interaksi; kalau ditolak, video tetap
+  // jalan dalam keadaan bisu dan suara nyala begitu layar disentuh.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.play()
+      .then(() => setSoundOn(true))
+      .catch(() => {
+        v.muted = true;
+        setSoundOn(false);
+        void v.play();
+      });
+  }, []);
+
+  const unmuteOnTouch = () => {
+    const v = videoRef.current;
+    if (!v || soundOn) return;
+    v.muted = false;
+    void v.play();
+    setSoundOn(true);
+  };
+
   useEffect(() => {
     const start = performance.now();
     let raf = 0;
@@ -33,8 +57,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background">
-      <video ref={videoRef} src={INTRO_VIDEO} poster={INTRO_POSTER} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background" onPointerDown={unmuteOnTouch}>
+      <video ref={videoRef} src={INTRO_VIDEO} poster={INTRO_POSTER} loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
       <Button variant="outline" onClick={toggleSound} className="absolute left-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
         {soundOn ? "Suara: Nyala" : "Suara: Mati"}
