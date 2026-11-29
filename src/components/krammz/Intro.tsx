@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const DURATION_MS = 20_000;
@@ -7,6 +7,17 @@ const INTRO_POSTER = "https://i.pinimg.com/originals/f3/aa/11/f3aa111e0eb55c0133
 
 export function Intro({ onDone }: { onDone: () => void }) {
   const [pct, setPct] = useState(0);
+  const [soundOn, setSoundOn] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const toggleSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    const next = !soundOn;
+    v.muted = !next;
+    if (next) void v.play();
+    setSoundOn(next);
+  };
 
   useEffect(() => {
     const start = performance.now();
@@ -23,8 +34,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background">
-      <video src={INTRO_VIDEO} poster={INTRO_POSTER} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
+      <video ref={videoRef} src={INTRO_VIDEO} poster={INTRO_POSTER} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
+      <Button variant="outline" onClick={toggleSound} className="absolute left-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
+        {soundOn ? "Suara: Nyala" : "Suara: Mati"}
+      </Button>
       <Button variant="outline" onClick={onDone} className="absolute right-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
         Lewati intro
       </Button>
