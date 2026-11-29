@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const DURATION_MS = 20_000;
-const GIF = "https://i.pinimg.com/originals/61/46/04/614604c73f77c8403474a0e535871d8b.gif";
+const INTRO_BG = "https://i.pinimg.com/originals/f3/aa/11/f3aa111e0eb55c0133f109d3b7ef4f04.jpg";
 
 export function Intro({ onDone }: { onDone: () => void }) {
   const [pct, setPct] = useState(0);
@@ -22,7 +22,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background">
-      <img src={GIF} alt="Intro KrammzLua" className="absolute inset-0 h-full w-full object-cover opacity-80" fetchPriority="high" />
+      <img src={INTRO_BG} alt="Intro KrammzLua" className="absolute inset-0 h-full w-full object-cover opacity-80" fetchPriority="high" />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
       <Button variant="outline" onClick={onDone} className="absolute right-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
         Lewati intro
