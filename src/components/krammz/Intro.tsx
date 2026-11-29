@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+
+const DURATION_MS = 20_000;
+const GIF = "https://i.pinimg.com/originals/61/46/04/614604c73f77c8403474a0e535871d8b.gif";
+
+export function Intro({ onDone }: { onDone: () => void }) {
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(100, Math.floor(((now - start) / DURATION_MS) * 100));
+      setPct(p);
+      if (now - start >= DURATION_MS) onDone();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [onDone]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background">
+      <img src={GIF} alt="Intro KrammzLua" className="absolute inset-0 h-full w-full object-cover opacity-80" fetchPriority="high" />
+      <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
+      <Button variant="outline" onClick={onDone} className="absolute right-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
+        Lewati intro
+      </Button>
+      <div className="relative z-10 w-full max-w-md px-6 pb-16 text-center">
+        <p className="font-display text-4xl tracking-widest text-gold">KrammzLua</p>
+        <p className="mt-2 font-mono text-5xl font-bold text-foreground" aria-live="polite">{pct}%</p>
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-gold-gradient transition-[width] duration-100" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">Memuat file publik…</p>
+      </div>
+    </div>
+  );
+}
