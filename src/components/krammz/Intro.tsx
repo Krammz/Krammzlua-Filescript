@@ -10,15 +10,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const toggleSound = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    const next = !soundOn;
-    v.muted = !next;
-    if (next) void v.play();
-    setSoundOn(next);
-  };
-
   // Coba nyalain suara dari awal. Browser bolehin kalau situs ini udah
   // pernah diputar bersuara / ada interaksi; kalau ditolak, video tetap
   // jalan dalam keadaan bisu dan suara nyala begitu layar disentuh.
@@ -60,9 +51,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background" onPointerDown={unmuteOnTouch}>
       <video ref={videoRef} src={INTRO_VIDEO} poster={INTRO_POSTER} loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
-      <Button variant="outline" onClick={toggleSound} className="absolute left-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
-        {soundOn ? "Suara: Nyala" : "Suara: Mati"}
-      </Button>
       <Button variant="outline" onClick={onDone} className="absolute right-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
         Lewati intro
       </Button>
