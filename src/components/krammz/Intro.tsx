@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const DURATION_MS = 20_000;
-const INTRO_BG = "https://i.pinimg.com/originals/f3/aa/11/f3aa111e0eb55c0133f109d3b7ef4f04.jpg";
+const INTRO_VIDEO = "https://v1.pinimg.com/videos/iht/expMp4/ca/98/c6/ca98c6faa9eecdac699d0a2f696234e2_720w.mp4";
+const INTRO_POSTER = "https://i.pinimg.com/originals/f3/aa/11/f3aa111e0eb55c0133f109d3b7ef4f04.jpg";
 
 export function Intro({ onDone }: { onDone: () => void }) {
   const [pct, setPct] = useState(0);
@@ -22,7 +23,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-background">
-      <img src={INTRO_BG} alt="Intro KrammzLua" className="absolute inset-0 h-full w-full object-cover opacity-80" fetchPriority="high" />
+      <video src={INTRO_VIDEO} poster={INTRO_POSTER} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-80" />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
       <Button variant="outline" onClick={onDone} className="absolute right-4 top-4 border-primary/60 bg-background/60 text-primary backdrop-blur">
         Lewati intro
