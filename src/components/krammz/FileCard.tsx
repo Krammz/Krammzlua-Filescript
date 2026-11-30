@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { Download, ExternalLink, Eye, FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatBytes, linkProviderOf } from "@/lib/file-rules";
 import { downloadBlob, isLinkFile, previewUrl, saveFile, type PublicFile } from "./api";
 import { StarRating } from "./StarRating";
@@ -65,13 +71,21 @@ export function FileCard({ file }: { file: PublicFile }) {
   }
 
   return (
-    <article className="group rounded-xl border border-border bg-card p-5 shadow-gold transition-colors hover:border-primary/60">
+    <article className="file-card group rounded-xl border border-border bg-card p-5 shadow-gold transition duration-300 hover:-translate-y-1 hover:border-primary/60">
       {file.preview_path && mediaState === "loading" && (
         <div className="mb-4 h-40 animate-pulse rounded-lg bg-muted" />
       )}
-      {file.preview_path && mediaState === "ready" && mediaUrl && (
-        file.preview_type === "video" ? (
-          <video src={mediaUrl} controls preload="metadata" playsInline className="mb-4 max-h-64 w-full rounded-lg border border-border bg-black object-contain" />
+      {file.preview_path &&
+        mediaState === "ready" &&
+        mediaUrl &&
+        (file.preview_type === "video" ? (
+          <video
+            src={mediaUrl}
+            controls
+            preload="metadata"
+            playsInline
+            className="mb-4 max-h-64 w-full rounded-lg border border-border bg-black object-contain"
+          />
         ) : (
           <img
             src={mediaUrl}
@@ -80,34 +94,62 @@ export function FileCard({ file }: { file: PublicFile }) {
             decoding="async"
             className="mb-4 max-h-64 w-full rounded-lg border border-border object-contain"
           />
-        )
-      )}
+        ))}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
-        <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary"><FileCode2 className="h-6 w-6" /></div>
+        <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
+          <FileCode2 className="h-6 w-6" />
+        </div>
         <div className="min-w-0">
-          <h3 className="truncate font-semibold text-foreground" title={fullName}>{fullName}</h3>
+          <h3 className="truncate font-semibold text-foreground" title={fullName}>
+            {fullName}
+          </h3>
           {isLink && file.external_url && (
-            <p className="mt-1 truncate font-mono text-xs text-muted-foreground" title={file.external_url}>{file.external_url}</p>
+            <p
+              className="mt-1 truncate font-mono text-xs text-muted-foreground"
+              title={file.external_url}
+            >
+              {file.external_url}
+            </p>
           )}
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {file.file_type !== "link" && (
-              <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">.{file.file_type}</span>
+              <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">
+                .{file.file_type}
+              </span>
             )}
             {isLink && file.external_url && (
-              <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">{linkProviderOf(file.external_url)}</span>
+              <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">
+                {linkProviderOf(file.external_url)}
+              </span>
             )}
-            {file.size_bytes > 0 ? <span>{formatBytes(file.size_bytes)}</span> : <span>Link eksternal</span>}
-            <span>{new Date(file.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span>
+            {file.size_bytes > 0 ? (
+              <span>{formatBytes(file.size_bytes)}</span>
+            ) : (
+              <span>Link eksternal</span>
+            )}
+            <span>
+              {new Date(file.created_at).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
           </div>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {isLink ? (
-          <Button size="sm" onClick={openLink}><ExternalLink /> Buka Link</Button>
+          <Button size="sm" onClick={openLink}>
+            <ExternalLink /> Buka Link
+          </Button>
         ) : (
           <>
-            <Button variant="outline" size="sm" onClick={openPreview}><Eye /> Preview</Button>
-            <Button size="sm" onClick={download}><Download /> Download</Button>
+            <Button variant="outline" size="sm" onClick={openPreview}>
+              <Eye /> Preview
+            </Button>
+            <Button size="sm" onClick={download}>
+              <Download /> Download
+            </Button>
           </>
         )}
         <div className="ml-auto">
@@ -119,7 +161,9 @@ export function FileCard({ file }: { file: PublicFile }) {
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="truncate">{fullName}</DialogTitle>
-            <DialogDescription>{formatBytes(file.size_bytes)} · .{file.file_type}</DialogDescription>
+            <DialogDescription>
+              {formatBytes(file.size_bytes)} · .{file.file_type}
+            </DialogDescription>
           </DialogHeader>
           {isLua ? (
             <pre className="max-h-[60vh] overflow-auto rounded-lg border border-border bg-muted p-4 font-mono text-xs leading-relaxed text-foreground">
@@ -131,22 +175,26 @@ export function FileCard({ file }: { file: PublicFile }) {
                 <>
                   <p className="font-semibold text-primary">File ini adalah arsip ZIP (.zip).</p>
                   <p className="mt-2 text-muted-foreground">
-                    Isi arsip tidak bisa ditampilkan di sini. Unduh file, ekstrak, lalu masukkan isinya ke folder script
-                    SA-MP Mobile kamu.
+                    Isi arsip tidak bisa ditampilkan di sini. Unduh file, ekstrak, lalu masukkan
+                    isinya ke folder script SA-MP Mobile kamu.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-semibold text-primary">File ini adalah Lua bytecode yang sudah dikompilasi (.luac).</p>
+                  <p className="font-semibold text-primary">
+                    File ini adalah Lua bytecode yang sudah dikompilasi (.luac).
+                  </p>
                   <p className="mt-2 text-muted-foreground">
-                    Bytecode tidak bisa ditampilkan sebagai kode sumber yang bisa dibaca. Unduh file lalu masukkan ke folder
-                    script SA-MP Mobile kamu untuk menggunakannya.
+                    Bytecode tidak bisa ditampilkan sebagai kode sumber yang bisa dibaca. Unduh file
+                    lalu masukkan ke folder script SA-MP Mobile kamu untuk menggunakannya.
                   </p>
                 </>
               )}
             </div>
           )}
-          <Button onClick={download} className="w-full sm:w-auto"><Download /> Download</Button>
+          <Button onClick={download} className="w-full sm:w-auto">
+            <Download /> Download
+          </Button>
         </DialogContent>
       </Dialog>
     </article>

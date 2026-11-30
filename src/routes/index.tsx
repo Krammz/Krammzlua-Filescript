@@ -5,6 +5,7 @@ import { Volume2, VolumeX } from "lucide-react";
 import { Intro } from "@/components/krammz/Intro";
 import { FileCard } from "@/components/krammz/FileCard";
 import { fetchFiles, filesQueryKey } from "@/components/krammz/api";
+import { animateCards, animateHero, initSmoothScroll, prefersReducedMotion } from "@/lib/motion";
 
 // Situs publik murni baca: TIDAK ADA login admin di sini — tidak ada
 // tombol Admin, tidak ada cek role, tidak ada panel upload. Semua urusan
@@ -14,9 +15,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "KrammzLua — File Publik SA-MP Mobile" },
-      { name: "description", content: "Download script Lua dan Luac SA-MP Mobile gratis dari KrammzLua." },
+      {
+        name: "description",
+        content: "Download script Lua dan Luac SA-MP Mobile gratis dari KrammzLua.",
+      },
       { property: "og:title", content: "KrammzLua — File Publik SA-MP Mobile" },
-      { property: "og:description", content: "Download script Lua dan Luac SA-MP Mobile gratis dari KrammzLua." },
+      {
+        property: "og:description",
+        content: "Download script Lua dan Luac SA-MP Mobile gratis dari KrammzLua.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -31,7 +38,37 @@ function Index() {
   // pas pindah tampilan.
   const [soundOn, setSoundOn] = useState(true);
   const finishIntro = useCallback(() => setIntroDone(true), []);
-  const { data: files, isPending, isError } = useQuery({ queryKey: filesQueryKey, queryFn: fetchFiles });
+  const {
+    data: files,
+    isPending,
+    isError,
+  } = useQuery({ queryKey: filesQueryKey, queryFn: fetchFiles });
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const subRef = useRef<HTMLParagraphElement>(null);
+
+  // Lenis smooth scroll, sekali pas halaman dipasang. Pengguna yang
+  // minta kurangi gerakan (prefers-reduced-motion) tidak kena animasi.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    return initSmoothScroll();
+  }, []);
+
+  // Judul hero muncul per huruf/kata begitu intro selesai.
+  useEffect(() => {
+    if (!introDone || prefersReducedMotion()) return;
+    const title = titleRef.current;
+    const sub = subRef.current;
+    if (!title || !sub) return;
+    return animateHero(title, sub);
+  }, [introDone]);
+
+  // Kartu file masuk satu per satu pas discroll — dipasang ulang tiap
+  // daftar file berubah, dan cuma setelah intro selesai supaya animasi
+  // tidak jalan ketutup layar intro.
+  useEffect(() => {
+    if (!introDone || !files?.length || prefersReducedMotion()) return;
+    return animateCards();
+  }, [files, introDone]);
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -45,8 +82,15 @@ function Index() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20">
         <section className="py-14 text-center sm:py-20">
-          <h1 className="font-display text-6xl tracking-wider text-gold sm:text-8xl">KrammzLua</h1>
-          <p className="mt-3 text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">File Publik SA-MP Mobile</p>
+          <h1 ref={titleRef} className="font-display text-6xl tracking-wider text-gold sm:text-8xl">
+            KrammzLua
+          </h1>
+          <p
+            ref={subRef}
+            className="mt-3 text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl"
+          >
+            File Publik SA-MP Mobile
+          </p>
         </section>
 
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
@@ -68,13 +112,17 @@ function Index() {
           </div>
         )}
       </main>
-      <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted-foreground">© KrammzLua</footer>
+      <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted-foreground">
+        © KrammzLua
+      </footer>
     </div>
   );
 }
 
-const BG_VIDEO = "https://v1.pinimg.com/videos/iht/expMp4/0d/70/8d/0d708ddad5fe3c761af268169f60be00_720w.mp4";
-const BG_POSTER = "https://i.pinimg.com/videos/thumbnails/originals/0d/70/8d/0d708ddad5fe3c761af268169f60be00.0000000.jpg";
+const BG_VIDEO =
+  "https://v1.pinimg.com/videos/iht/expMp4/0d/70/8d/0d708ddad5fe3c761af268169f60be00_720w.mp4";
+const BG_POSTER =
+  "https://i.pinimg.com/videos/thumbnails/originals/0d/70/8d/0d708ddad5fe3c761af268169f60be00.0000000.jpg";
 
 function BackgroundVideo({
   active,
@@ -112,7 +160,17 @@ function BackgroundVideo({
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         {active && (
-          <video ref={ref} src={BG_VIDEO} poster={BG_POSTER} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+          <video
+            ref={ref}
+            src={BG_VIDEO}
+            poster={BG_POSTER}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="h-full w-full object-cover"
+          />
         )}
         <div className="absolute inset-0 bg-black/70" />
       </div>
