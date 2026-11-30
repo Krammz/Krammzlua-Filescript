@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, Eye, FileCode2, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Eye, FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatBytes, linkProviderOf } from "@/lib/file-rules";
 import { downloadBlob, isLinkFile, previewUrl, saveFile, type PublicFile } from "./api";
 import { StarRating } from "./StarRating";
 
-export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: PublicFile) => Promise<void> }) {
+// Kartu publik murni baca: tidak ada tombol hapus di sini. Hapus file
+// hanya bisa dari website admin terpisah.
+export function FileCard({ file }: { file: PublicFile }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaState, setMediaState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
   const isLink = isLinkFile(file);
@@ -74,7 +73,13 @@ export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: 
         file.preview_type === "video" ? (
           <video src={mediaUrl} controls preload="metadata" playsInline className="mb-4 max-h-64 w-full rounded-lg border border-border bg-black object-contain" />
         ) : (
-          <img src={mediaUrl} alt={fullName} className="mb-4 max-h-64 w-full rounded-lg border border-border object-contain" />
+          <img
+            src={mediaUrl}
+            alt={fullName}
+            loading="lazy"
+            decoding="async"
+            className="mb-4 max-h-64 w-full rounded-lg border border-border object-contain"
+          />
         )
       )}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
@@ -105,40 +110,10 @@ export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: 
             <Button size="sm" onClick={download}><Download /> Download</Button>
           </>
         )}
-        {onDelete && (
-          <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}><Trash2 /> Hapus</Button>
-        )}
         <div className="ml-auto">
           <StarRating fileId={file.id} fileName={fullName} />
         </div>
       </div>
-
-      {onDelete && (
-        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Hapus file?</AlertDialogTitle>
-              <AlertDialogDescription>{fullName} akan dihapus permanen dari daftar publik.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={deleting}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={async (e) => {
-                  e.preventDefault();
-                  setDeleting(true);
-                  await onDelete(file);
-                  setDeleting(false);
-                  setConfirmOpen(false);
-                }}
-              >
-                {deleting ? "Menghapus…" : "Hapus"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl">

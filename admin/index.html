@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>KrammzLua — Admin Upload</title>
+<style>
+  :root {
+    --bg: #0c0a08;
+    --card: #171310;
+    --border: #2e2620;
+    --gold: #e8b93c;
+    --gold-soft: #f5d67a;
+    --text: #f2ede6;
+    --muted: #a89e90;
+    --danger: #e5484d;
+    --input-bg: #211b16;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 {
+    font-size: 34px; letter-spacing: .12em; margin: 4px 0 0;
+    background: linear-gradient(135deg, var(--gold), var(--gold-soft), #b98a1e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 13px; letter-spacing: .25em; text-transform: uppercase; margin-top: 4px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; margin: 14px 0 6px; color: var(--text); }
+  input[type="text"], input[type="url"], input[type="password"] {
+    width: 100%; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+    font-size: 15px; outline: none;
+  }
+  input[type="file"] { width: 100%; font-size: 14px; color: var(--muted); }
+  input:focus { border-color: var(--gold); }
+  button {
+    cursor: pointer; border-radius: 999px; border: 1px solid var(--gold);
+    background: var(--gold); color: #1a1405; font-weight: 700;
+    padding: 11px 18px; font-size: 14px;
+  }
+  button:disabled { opacity: .55; cursor: wait; }
+  button.ghost { background: transparent; color: var(--gold); }
+  button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .tabs { display: flex; gap: 8px; margin-top: 4px; }
+  .tabs button { padding: 8px 14px; }
+  .tabs button.off { background: transparent; color: var(--text); border-color: var(--border); }
+  .status { margin-top: 14px; font-size: 14px; min-height: 20px; }
+  .status.err { color: #ff8a8a; }
+  .status.ok { color: #8be28b; }
+  .hidden { display: none !important; }
+  .thumb { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; }
+  .thumb img, .thumb video { width: 128px; height: 80px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+  .thumb p { margin: 0 0 8px; font-size: 13px; word-break: break-all; }
+  .file-item {
+    display: flex; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-top: 1px solid var(--border);
+  }
+  .file-item:first-of-type { border-top: 0; }
+  .file-item .name { font-weight: 600; font-size: 14px; word-break: break-all; }
+  .file-item .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .file-item button { padding: 7px 12px; font-size: 13px; flex-shrink: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 32px; }
+  .footer a { color: var(--gold); }
+  .warn {
+    border: 1px solid #6b4d0f; background: #241a08; color: var(--gold-soft);
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KrammzLua</h1>
+  <p class="sub">Admin Upload — hanya untuk admin</p>
+  <div class="warn">Halaman ini TIDAK ditautkan dari situs publik. Jangan bagikan link ini ke siapa pun. Login tetap butuh username + password admin, dan semua tulis/hapus dijaga oleh aturan database (hanya role admin).</div>
+
+  <!-- LOGIN -->
+  <section class="card" id="loginCard">
+    <h2>Login Admin</h2>
+    <p class="hint">Masuk dengan username admin KrammzLua.</p>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input id="username" type="text" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <div class="row" style="margin-top:18px">
+        <button type="submit" id="loginBtn">Masuk</button>
+      </div>
+      <p class="status" id="loginStatus"></p>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <section class="card hidden" id="panelCard">
+    <div class="topbar">
+      <h2 style="margin:0">Panel Admin</h2>
+      <div class="row">
+        <button class="ghost" id="pwToggleBtn" type="button">Ganti password</button>
+        <button class="ghost" id="logoutBtn" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <form id="pwForm" class="hidden" style="margin-top:16px">
+      <label for="curPw">Password lama</label>
+      <input id="curPw" type="password" required />
+      <label for="newPw">Password baru (minimal 6 karakter)</label>
+      <input id="newPw" type="password" required />
+      <div class="row" style="margin-top:14px"><button type="submit" id="pwBtn">Simpan password baru</button></div>
+      <p class="status" id="pwStatus"></p>
+    </form>
+
+    <div class="tabs" style="margin-top:18px">
+      <button type="button" id="tabUpload">Upload File</button>
+      <button type="button" id="tabLink" class="off">Tempel Link</button>
+    </div>
+
+    <!-- UPLOAD FILE -->
+    <form id="uploadForm">
+      <label for="fileName">Nama file</label>
+      <input id="fileName" type="text" placeholder="contoh: AutoAim" />
+      <label for="filePick">File (.lua / .luac / .zip, maks 8 MB)</label>
+      <input id="filePick" type="file" accept=".lua,.luac,.zip" required />
+      <div id="previewBoxFile"></div>
+      <div class="row" style="margin-top:18px">
+        <button type="submit" id="publishBtn">Kirim ke publik</button>
+      </div>
+      <p class="status" id="uploadStatus"></p>
+    </form>
+
+    <!-- TEMPEL LINK -->
+    <form id="linkForm" class="hidden">
+      <label for="linkName">Nama file</label>
+      <input id="linkName" type="text" placeholder="contoh: AutoAim" />
+      <label for="linkUrl">Link file (MediaFire / sfl / Bicolink / Drive)</label>
+      <input id="linkUrl" type="url" inputmode="url" placeholder="https://..." required />
+      <p class="hint">File tidak disimpan di server ini — pengunjung akan diarahkan ke link aslinya saat menekan Buka Link.</p>
+      <div id="previewBoxLink"></div>
+      <div class="row" style="margin-top:18px">
+        <button type="submit" id="publishLinkBtn">Kirim link ke publik</button>
+      </div>
+      <p class="status" id="linkStatus"></p>
+    </form>
+  </section>
+
+  <!-- DAFTAR FILE -->
+  <section class="card hidden" id="listCard">
+    <h2>Daftar file publik</h2>
+    <p class="hint">Hapus file dari sini — file dan preview-nya ikut terhapus dari server.</p>
+    <div id="fileList"><p class="hint">Memuat…</p></div>
+    <p class="status" id="listStatus"></p>
+  </section>
+
+  <p class="footer">Situs publik: <a href="https://krammzlua-filescript.vercel.app/" target="_blank" rel="noopener">krammzlua-filescript.vercel.app</a> · © KrammzLua</p>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// Key publishable (anon) — memang dirancang untuk dipakai di browser, sama
+// seperti yang sudah terkirim di bundle situs publik. Yang menjaga keamanan
+// adalah login + aturan database (hanya role admin bisa tulis/hapus).
+const SUPABASE_URL = "https://c--a7899c08-c428-4654-a7ae-bb48a9659847-prod.lovable.cloud";
+const SUPABASE_KEY = "sb_publishable_YkrWjrNDsz-rRJhBbayeLw_dftD6leq";
+const BUCKET = "lua-files";
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_PREVIEW_BYTES = 20 * 1024 * 1024;
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (id) => document.getElementById(id);
+const loginCard = $("loginCard"), panelCard = $("panelCard"), listCard = $("listCard");
+
+function setStatus(el, msg, kind) {
+  el.textContent = msg || "";
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+// ---------- aturan file (sama seperti situs publik) ----------
+function luaTypeOf(name) {
+  const l = name.toLowerCase();
+  if (l.endsWith(".zip")) return "zip";
+  if (l.endsWith(".luac")) return "luac";
+  if (l.endsWith(".lua")) return "lua";
+  return null;
+}
+function validateLuaFile(name, size) {
+  if (!luaTypeOf(name)) return "Hanya file .lua, .luac atau .zip yang diizinkan.";
+  if (size > MAX_FILE_BYTES) return "Ukuran file maksimal 8 MB.";
+  if (size <= 0) return "File kosong tidak bisa dikirim.";
+  return null;
+}
+function previewTypeOf(name) {
+  const l = name.toLowerCase();
+  if (/\.(jpg|jpeg|png|gif|webp)$/.test(l)) return "image";
+  if (/\.(mp4|webm|mov)$/.test(l)) return "video";
+  return null;
+}
+function validatePreviewFile(name, size) {
+  if (!previewTypeOf(name)) return "Preview hanya boleh foto (.jpg, .png, .gif, .webp) atau video (.mp4, .webm, .mov).";
+  if (size > MAX_PREVIEW_BYTES) return "Ukuran preview maksimal 20 MB.";
+  if (size <= 0) return "File preview kosong tidak bisa dikirim.";
+  return null;
+}
+function linkTypeOf(url) {
+  try { return luaTypeOf(new URL(url).pathname) || "link"; } catch { return "link"; }
+}
+function linkNameOf(url) {
+  try {
+    const parts = new URL(url).pathname.split("/").filter(Boolean);
+    const last = parts.length ? decodeURIComponent(parts[parts.length - 1] || "") : "";
+    if (last && !/^(view|download|file|d)$/i.test(last)) return last.replace(/\.(lua|luac|zip)$/i, "");
+  } catch { /* abaikan */ }
+  return "File link";
+}
+function formatBytes(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+  return (b / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+// ---------- login ----------
+async function isAdmin(userId) {
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  return !!data;
+}
+
+async function enterPanel() {
+  loginCard.classList.add("hidden");
+  panelCard.classList.remove("hidden");
+  listCard.classList.remove("hidden");
+  await loadFiles();
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("loginBtn");
+  btn.disabled = true;
+  setStatus($("loginStatus"), "Memeriksa…");
+  const email = $("username").value.trim().toLowerCase() + "@krammzlua.app";
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: $("password").value });
+  btn.disabled = false;
+  if (error || !data.user) { setStatus($("loginStatus"), "Username atau password salah.", "err"); return; }
+  if (!(await isAdmin(data.user.id))) {
+    await supabase.auth.signOut();
+    setStatus($("loginStatus"), "Akun ini bukan admin.", "err");
+    return;
+  }
+  $("password").value = "";
+  setStatus($("loginStatus"), "");
+  await enterPanel();
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  location.reload();
+});
+
+$("pwToggleBtn").addEventListener("click", () => $("pwForm").classList.toggle("hidden"));
+$("pwForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if ($("newPw").value.length < 6) { setStatus($("pwStatus"), "Password baru minimal 6 karakter.", "err"); return; }
+  const btn = $("pwBtn");
+  btn.disabled = true;
+  const { error } = await supabase.auth.updateUser({ password: $("newPw").value });
+  btn.disabled = false;
+  if (error) { setStatus($("pwStatus"), "Gagal mengganti password. Periksa password lama.", "err"); return; }
+  setStatus($("pwStatus"), "Password admin berhasil diganti.", "ok");
+  $("curPw").value = ""; $("newPw").value = "";
+  $("pwForm").classList.add("hidden");
+});
+
+// ---------- tab ----------
+let mode = "upload";
+function setMode(m) {
+  mode = m;
+  $("tabUpload").classList.toggle("off", m !== "upload");
+  $("tabLink").classList.toggle("off", m !== "link");
+  $("uploadForm").classList.toggle("hidden", m !== "upload");
+  $("linkForm").classList.toggle("hidden", m !== "link");
+}
+$("tabUpload").addEventListener("click", () => setMode("upload"));
+$("tabLink").addEventListener("click", () => setMode("link"));
+
+// ---------- preview picker (dipakai kedua form) ----------
+function makePreviewBox(boxEl) {
+  boxEl.innerHTML = "";
+  const label = document.createElement("label");
+  label.textContent = "Foto/video preview (opsional, maks 20 MB)";
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*,video/*";
+  const thumb = document.createElement("div");
+  boxEl.append(label, input, thumb);
+  let file = null, localUrl = null;
+  input.addEventListener("change", () => {
+    const f = input.files && input.files[0];
+    if (!f) { file = null; thumb.innerHTML = ""; return; }
+    const err = validatePreviewFile(f.name, f.size);
+    if (err) { alert(err); input.value = ""; file = null; thumb.innerHTML = ""; return; }
+    if (localUrl) URL.revokeObjectURL(localUrl);
+    file = f;
+    localUrl = URL.createObjectURL(f);
+    thumb.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.className = "thumb";
+    const media = previewTypeOf(f.name) === "video" ? document.createElement("video") : document.createElement("img");
+    media.src = localUrl;
+    if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; }
+    const meta = document.createElement("div");
+    const p = document.createElement("p");
+    p.textContent = f.name;
+    const rm = document.createElement("button");
+    rm.type = "button"; rm.className = "ghost"; rm.textContent = "Hapus preview";
+    rm.addEventListener("click", () => { file = null; input.value = ""; thumb.innerHTML = ""; });
+    meta.append(p, rm);
+    wrap.append(media, meta);
+    thumb.append(wrap);
+  });
+  return {
+    getFile: () => file,
+    clear: () => { file = null; input.value = ""; thumb.innerHTML = ""; },
+  };
+}
+const previewFileBox = makePreviewBox($("previewBoxFile"));
+const previewLinkBox = makePreviewBox($("previewBoxLink"));
+
+async function uploadPreview(file) {
+  if (!file) return { preview_path: null, preview_type: null };
+  const type = previewTypeOf(file.name);
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const path = "preview/" + crypto.randomUUID() + "." + ext;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file);
+  if (error) throw new Error("Upload preview gagal.");
+  return { preview_path: path, preview_type: type };
+}
+
+// ---------- publish: upload file ----------
+$("filePick").addEventListener("change", () => {
+  const f = $("filePick").files && $("filePick").files[0];
+  if (!f) return;
+  const err = validateLuaFile(f.name, f.size);
+  if (err) { alert(err); $("filePick").value = ""; return; }
+  if (!$("fileName").value) $("fileName").value = f.name.replace(/\.(luac?|zip)$/i, "");
+});
+
+$("uploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = $("filePick").files && $("filePick").files[0];
+  if (!f) { setStatus($("uploadStatus"), "Pilih file terlebih dahulu.", "err"); return; }
+  const err = validateLuaFile(f.name, f.size);
+  const type = luaTypeOf(f.name);
+  if (err || !type) { setStatus($("uploadStatus"), err || "File tidak valid.", "err"); return; }
+  const cleanName = $("fileName").value.trim() || f.name.replace(/\.(luac?|zip)$/i, "");
+  const btn = $("publishBtn");
+  btn.disabled = true;
+  setStatus($("uploadStatus"), "Mengirim…");
+  let preview = { preview_path: null, preview_type: null };
+  try { preview = await uploadPreview(previewFileBox.getFile()); }
+  catch (err2) { btn.disabled = false; setStatus($("uploadStatus"), err2.message, "err"); return; }
+  const path = crypto.randomUUID() + "." + type;
+  const up = await supabase.storage.from(BUCKET).upload(path, f, { contentType: "application/octet-stream" });
+  if (up.error) {
+    if (preview.preview_path) await supabase.storage.from(BUCKET).remove([preview.preview_path]);
+    btn.disabled = false;
+    setStatus($("uploadStatus"), "Upload gagal: " + up.error.message, "err");
+    return;
+  }
+  const ins = await supabase.from("public_files").insert({
+    name: cleanName, file_type: type, size_bytes: f.size, storage_path: path,
+    source_type: "upload", external_url: null,
+    preview_path: preview.preview_path, preview_type: preview.preview_type,
+  });
+  btn.disabled = false;
+  if (ins.error) {
+    await supabase.storage.from(BUCKET).remove([path, ...(preview.preview_path ? [preview.preview_path] : [])]);
+    setStatus($("uploadStatus"), "Gagal menyimpan data file.", "err");
+    return;
+  }
+  setStatus($("uploadStatus"), "File berhasil dikirim ke publik!", "ok");
+  $("fileName").value = ""; $("filePick").value = "";
+  previewFileBox.clear();
+  await loadFiles();
+});
+
+// ---------- publish: tempel link ----------
+$("linkUrl").addEventListener("input", () => {
+  const v = $("linkUrl").value;
+  if (!$("linkName").value.trim()) {
+    try { new URL(v); } catch { return; }
+    const guessed = linkNameOf(v);
+    if (guessed !== "File link") $("linkName").value = guessed;
+  }
+});
+
+$("linkForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = $("linkUrl").value.trim();
+  try {
+    const p = new URL(url);
+    if (p.protocol !== "http:" && p.protocol !== "https:") throw 0;
+  } catch { setStatus($("linkStatus"), "Link tidak valid. Tempel link lengkap, contoh: https://www.mediafire.com/file/...", "err"); return; }
+  const cleanName = $("linkName").value.trim() || linkNameOf(url);
+  const btn = $("publishLinkBtn");
+  btn.disabled = true;
+  setStatus($("linkStatus"), "Mengirim…");
+  let preview = { preview_path: null, preview_type: null };
+  try { preview = await uploadPreview(previewLinkBox.getFile()); }
+  catch (err) { btn.disabled = false; setStatus($("linkStatus"), err.message, "err"); return; }
+  const ins = await supabase.from("public_files").insert({
+    name: cleanName, file_type: linkTypeOf(url), size_bytes: 0, storage_path: null,
+    source_type: "link", external_url: url,
+    preview_path: preview.preview_path, preview_type: preview.preview_type,
+  });
+  btn.disabled = false;
+  if (ins.error) {
+    if (preview.preview_path) await supabase.storage.from(BUCKET).remove([preview.preview_path]);
+    setStatus($("linkStatus"), "Gagal menyimpan link.", "err");
+    return;
+  }
+  setStatus($("linkStatus"), "Link berhasil dikirim ke publik!", "ok");
+  $("linkName").value = ""; $("linkUrl").value = "";
+  previewLinkBox.clear();
+  await loadFiles();
+});
+
+// ---------- daftar file + hapus ----------
+async function loadFiles() {
+  const list = $("fileList");
+  list.innerHTML = "<p class='hint'>Memuat…</p>";
+  const { data, error } = await supabase.from("public_files")
+    .select("id,name,file_type,size_bytes,storage_path,external_url,preview_path,created_at")
+    .order("created_at", { ascending: false });
+  if (error) { list.innerHTML = "<p class='hint'>Gagal memuat daftar file.</p>"; return; }
+  if (!data.length) { list.innerHTML = "<p class='hint'>Belum ada file.</p>"; return; }
+  list.innerHTML = "";
+  for (const f of data) {
+    const item = document.createElement("div");
+    item.className = "file-item";
+    const left = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = f.file_type === "link" ? f.name : f.name + "." + f.file_type;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = (f.size_bytes > 0 ? formatBytes(f.size_bytes) : "Link eksternal") + " · " +
+      new Date(f.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    left.append(name, meta);
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "danger"; del.textContent = "Hapus";
+    del.addEventListener("click", async () => {
+      if (!confirm("Hapus " + name.textContent + " permanen?")) return;
+      del.disabled = true;
+      const { data: gone, error: err } = await supabase.from("public_files").delete().eq("id", f.id).select("id");
+      if (err || !gone || !gone.length) { del.disabled = false; setStatus($("listStatus"), "Gagal menghapus file.", "err"); return; }
+      const paths = [f.storage_path, f.preview_path].filter(Boolean);
+      if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
+      setStatus($("listStatus"), "File dihapus.", "ok");
+      await loadFiles();
+    });
+    item.append(left, del);
+    list.append(item);
+  }
+}
+
+// ---------- sesi yang masih login ----------
+(async () => {
+  const { data } = await supabase.auth.getSession();
+  const user = data && data.session && data.session.user;
+  if (user && (await isAdmin(user.id))) await enterPanel();
+})();
+</script>
+</body>
+</html>

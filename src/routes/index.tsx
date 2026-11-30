@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, Volume2, VolumeX } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { Volume2, VolumeX } from "lucide-react";
 import { Intro } from "@/components/krammz/Intro";
 import { FileCard } from "@/components/krammz/FileCard";
-import { AdminLogin } from "@/components/krammz/AdminLogin";
-import { AdminPanel } from "@/components/krammz/AdminPanel";
-import { BUCKET, fetchFiles, filesQueryKey, type PublicFile } from "@/components/krammz/api";
+import { fetchFiles, filesQueryKey } from "@/components/krammz/api";
 
+// Situs publik murni baca: TIDAK ADA login admin di sini — tidak ada
+// tombol Admin, tidak ada cek role, tidak ada panel upload. Semua urusan
+// admin (upload/hapus/ganti password) pindah ke website admin terpisah,
+// jadi permukaan serangan di situs publik ini nol.
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -25,43 +24,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function useIsAdmin() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    const check = async (userId: string | undefined) => {
-      if (!userId) { setIsAdmin(false); return; }
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-      setIsAdmin(!!data);
-    };
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setTimeout(() => void check(session?.user.id), 0);
-    });
-    supabase.auth.getUser().then(({ data }) => check(data.user?.id));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-  return isAdmin;
-}
-
 function Index() {
   const [introDone, setIntroDone] = useState(false);
   // Lagu auto nyala dari loading (tampilan 1); tombol on/off baru ada
   // di tampilan 2 dan nerusin state ini, jadi lagu tidak mati sendiri
   // pas pindah tampilan.
   const [soundOn, setSoundOn] = useState(true);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const isAdmin = useIsAdmin();
-  const qc = useQueryClient();
   const finishIntro = useCallback(() => setIntroDone(true), []);
   const { data: files, isPending, isError } = useQuery({ queryKey: filesQueryKey, queryFn: fetchFiles });
-
-  async function remove(file: PublicFile) {
-    const { data, error } = await supabase.from("public_files").delete().eq("id", file.id).select("id");
-    if (error || !data?.length) { toast.error("Gagal menghapus file."); return; }
-    if (file.storage_path) await supabase.storage.from(BUCKET).remove([file.storage_path]);
-    if (file.preview_path) await supabase.storage.from(BUCKET).remove([file.preview_path]);
-    toast.success("File dihapus.");
-    qc.invalidateQueries({ queryKey: filesQueryKey });
-  }
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -70,13 +40,6 @@ function Index() {
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <span className="font-display text-xl tracking-widest text-gold">KL</span>
-          {isAdmin ? (
-            <span className="flex items-center gap-1.5 text-sm text-primary"><ShieldCheck className="h-4 w-4" /> Admin</span>
-          ) : (
-            <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)} className="border-primary/60 text-primary">
-              <ShieldCheck /> Admin
-            </Button>
-          )}
         </div>
       </header>
 
@@ -85,8 +48,6 @@ function Index() {
           <h1 className="font-display text-6xl tracking-wider text-gold sm:text-8xl">KrammzLua</h1>
           <p className="mt-3 text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">File Publik SA-MP Mobile</p>
         </section>
-
-        {isAdmin && <div className="mb-10"><AdminPanel /></div>}
 
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
           Daftar file {files ? `(${files.length})` : ""}
@@ -101,12 +62,13 @@ function Index() {
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {files.map((f) => <FileCard key={f.id} file={f} {...(isAdmin ? { onDelete: remove } : {})} />)}
+            {files.map((f) => (
+              <FileCard key={f.id} file={f} />
+            ))}
           </div>
         )}
       </main>
       <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted-foreground">© KrammzLua</footer>
-      <AdminLogin open={loginOpen} onOpenChange={setLoginOpen} />
     </div>
   );
 }
@@ -128,6 +90,8 @@ function BackgroundVideo({
 
   // Video latar tetap bisu selama intro jalan (biar tidak dobel sama
   // suara video intro), baru ikut state lagu begitu tampilan 2 aktif.
+  // Optimasi: elemen <video> baru dipasang begitu intro selesai — selama
+  // intro, browser tidak mengunduh/mendekode 2 video sekaligus.
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -147,7 +111,9 @@ function BackgroundVideo({
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <video ref={ref} src={BG_VIDEO} poster={BG_POSTER} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+        {active && (
+          <video ref={ref} src={BG_VIDEO} poster={BG_POSTER} autoPlay muted loop playsInline preload="auto" className="h-full w-full object-cover" />
+        )}
         <div className="absolute inset-0 bg-black/70" />
       </div>
       <button
