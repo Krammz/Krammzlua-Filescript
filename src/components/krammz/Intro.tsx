@@ -5,25 +5,35 @@ const DURATION_MS = 20_000;
 const INTRO_VIDEO = "https://v1.pinimg.com/videos/iht/expMp4/ca/98/c6/ca98c6faa9eecdac699d0a2f696234e2_720w.mp4";
 const INTRO_POSTER = "https://i.pinimg.com/originals/f3/aa/11/f3aa111e0eb55c0133f109d3b7ef4f04.jpg";
 
-export function Intro({ onDone }: { onDone: () => void }) {
+export function Intro({
+  onDone,
+  soundOn,
+  onSoundChange,
+}: {
+  onDone: () => void;
+  soundOn: boolean;
+  onSoundChange: (on: boolean) => void;
+}) {
   const [pct, setPct] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // Coba nyalain suara dari awal. Browser bolehin kalau situs ini udah
-  // pernah diputar bersuara / ada interaksi; kalau ditolak, video tetap
-  // jalan dalam keadaan bisu dan suara nyala begitu layar disentuh.
+  // Lagu auto nyala di tampilan loading: coba putar bersuara dari awal.
+  // Browser bolehin kalau situs ini udah pernah diputar bersuara / ada
+  // interaksi; kalau ditolak, video tetap jalan dalam keadaan bisu dan
+  // suara nyala begitu layar disentuh. Tidak ada tombol on/off di sini,
+  // tombolnya baru muncul di tampilan kedua.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     v.muted = false;
     v.play()
-      .then(() => setSoundOn(true))
+      .then(() => onSoundChange(true))
       .catch(() => {
         v.muted = true;
-        setSoundOn(false);
+        onSoundChange(false);
         void v.play();
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const unmuteOnTouch = () => {
@@ -31,7 +41,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     if (!v || soundOn) return;
     v.muted = false;
     void v.play();
-    setSoundOn(true);
+    onSoundChange(true);
   };
 
   useEffect(() => {
@@ -61,6 +71,9 @@ export function Intro({ onDone }: { onDone: () => void }) {
           <div className="h-full bg-gold-gradient transition-[width] duration-100" style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">Memuat file publik…</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {soundOn ? "♪ Lagu nyala otomatis" : "Ketuk layar untuk nyalakan lagu"}
+        </p>
       </div>
     </div>
   );

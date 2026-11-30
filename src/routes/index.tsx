@@ -44,6 +44,10 @@ function useIsAdmin() {
 
 function Index() {
   const [introDone, setIntroDone] = useState(false);
+  // Lagu auto nyala dari loading (tampilan 1); tombol on/off baru ada
+  // di tampilan 2 dan nerusin state ini, jadi lagu tidak mati sendiri
+  // pas pindah tampilan.
+  const [soundOn, setSoundOn] = useState(true);
   const [loginOpen, setLoginOpen] = useState(false);
   const isAdmin = useIsAdmin();
   const qc = useQueryClient();
@@ -61,8 +65,8 @@ function Index() {
 
   return (
     <div className="relative min-h-screen bg-background">
-      <BackgroundVideo active={introDone} />
-      {!introDone && <Intro onDone={finishIntro} />}
+      <BackgroundVideo active={introDone} soundOn={soundOn} onSoundChange={setSoundOn} />
+      {!introDone && <Intro onDone={finishIntro} soundOn={soundOn} onSoundChange={setSoundOn} />}
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <span className="font-display text-xl tracking-widest text-gold">KL</span>
@@ -110,19 +114,33 @@ function Index() {
 const BG_VIDEO = "https://v1.pinimg.com/videos/iht/expMp4/0d/70/8d/0d708ddad5fe3c761af268169f60be00_720w.mp4";
 const BG_POSTER = "https://i.pinimg.com/videos/thumbnails/originals/0d/70/8d/0d708ddad5fe3c761af268169f60be00.0000000.jpg";
 
-function BackgroundVideo({ active }: { active: boolean }) {
+function BackgroundVideo({
+  active,
+  soundOn,
+  onSoundChange,
+}: {
+  active: boolean;
+  soundOn: boolean;
+  onSoundChange: (on: boolean) => void;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
+  const muted = !soundOn;
 
+  // Video latar tetap bisu selama intro jalan (biar tidak dobel sama
+  // suara video intro), baru ikut state lagu begitu tampilan 2 aktif.
   useEffect(() => {
-    if (active) void ref.current?.play().catch(() => {});
-  }, [active]);
+    const v = ref.current;
+    if (!v) return;
+    v.muted = !active || !soundOn;
+    if (active) void v.play().catch(() => {});
+  }, [active, soundOn]);
 
   function toggle() {
     const v = ref.current;
     if (!v) return;
-    v.muted = !muted;
-    setMuted(!muted);
+    const next = !soundOn;
+    v.muted = !next;
+    onSoundChange(next);
     void v.play().catch(() => {});
   }
 
