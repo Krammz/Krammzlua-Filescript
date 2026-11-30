@@ -6,6 +6,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatBytes, linkProviderOf } from "@/lib/file-rules";
 import { downloadBlob, isLinkFile, previewUrl, saveFile, type PublicFile } from "./api";
+import { StarRating } from "./StarRating";
 
 export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: PublicFile) => Promise<void> }) {
   const [open, setOpen] = useState(false);
@@ -95,7 +96,7 @@ export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: 
           </div>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {isLink ? (
           <Button size="sm" onClick={openLink}><ExternalLink /> Buka Link</Button>
         ) : (
@@ -107,6 +108,9 @@ export function FileCard({ file, onDelete }: { file: PublicFile; onDelete?: (f: 
         {onDelete && (
           <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}><Trash2 /> Hapus</Button>
         )}
+        <div className="ml-auto">
+          <StarRating fileId={file.id} fileName={fullName} />
+        </div>
       </div>
 
       {onDelete && (
