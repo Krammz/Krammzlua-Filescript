@@ -126,6 +126,9 @@ const BG_VIDEO =
   "https://v1.pinimg.com/videos/iht/expMp4/0d/70/8d/0d708ddad5fe3c761af268169f60be00_720w.mp4";
 const BG_POSTER =
   "https://i.pinimg.com/videos/thumbnails/originals/0d/70/8d/0d708ddad5fe3c761af268169f60be00.0000000.jpg";
+// Berapa kali video latar boleh dimuat ulang setelah error sebelum
+// menyerah dan ganti ke poster statis.
+const MAX_BG_RELOADS = 2;
 
 function BackgroundVideo({
   active,
@@ -137,6 +140,9 @@ function BackgroundVideo({
   onSoundChange: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const reloadsRef = useRef(0);
+  const failedRef = useRef(false);
   const muted = !soundOn;
 
   // Video latar tetap bisu selama intro jalan (biar tidak dobel sama
@@ -150,31 +156,81 @@ function BackgroundVideo({
     if (active) void v.play().catch(() => {});
   }, [active, soundOn]);
 
+  // Sama seperti video intro: kalau video macet (buffering) atau error,
+  // coba putar / muat ulang (maks 2x). Sebelumnya play() yang gagal
+  // ditelan diam-diam, jadi video + suara bisa diam selamanya.
+  const onWaiting = () => {
+    const v = ref.current;
+    if (v && !v.ended && !failedRef.current) void v.play().catch(() => {});
+  };
+  const onPlaying = () => {
+    reloadsRef.current = 0;
+  };
+  const onCanPlay = () => {
+    const v = ref.current;
+    if (v && v.paused && !v.ended && !failedRef.current) {
+      void v.play().catch(() => {});
+    }
+  };
+  const onError = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (reloadsRef.current < MAX_BG_RELOADS) {
+      reloadsRef.current += 1;
+      v.load();
+      void v.play().catch(() => {});
+    } else {
+      failedRef.current = true;
+      setFailed(true);
+    }
+  };
+
   function toggle() {
     const v = ref.current;
     if (!v) return;
     const next = !soundOn;
-    v.muted = !next;
-    onSoundChange(next);
-    void v.play().catch(() => {});
+    if (!next) {
+      // Mematikan suara selalu bisa langsung.
+      v.muted = true;
+      onSoundChange(false);
+      return;
+    }
+    // Menyalakan suara: klaim nyala hanya kalau putar bersuara
+    // beneran jalan, kalau gagal tetap bisu.
+    v.muted = false;
+    v.play()
+      .then(() => onSoundChange(true))
+      .catch(() => {
+        v.muted = true;
+        onSoundChange(false);
+        void v.play().catch(() => {});
+      });
   }
 
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {active && (
-          <video
-            ref={ref}
-            src={BG_VIDEO}
-            poster={BG_POSTER}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="h-full w-full object-cover"
-          />
-        )}
+        {active &&
+          (failed ? (
+            <img src={BG_POSTER} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <video
+              ref={ref}
+              src={BG_VIDEO}
+              poster={BG_POSTER}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onWaiting={onWaiting}
+              onStalled={onWaiting}
+              onPlaying={onPlaying}
+              onCanPlay={onCanPlay}
+              onError={onError}
+              className="h-full w-full object-cover"
+            />
+          ))}
         <div className="absolute inset-0 bg-black/70" />
       </div>
       <button
@@ -189,3 +245,4 @@ function BackgroundVideo({
     </>
   );
 }
+
