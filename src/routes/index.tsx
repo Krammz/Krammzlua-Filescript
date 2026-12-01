@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Volume2, VolumeX } from "lucide-react";
 import { Intro } from "@/components/krammz/Intro";
 import { FileCard } from "@/components/krammz/FileCard";
+import { VisitorCounter } from "@/components/krammz/VisitorCounter";
 import { fetchFiles, filesQueryKey } from "@/components/krammz/api";
 import { animateCards, animateHero, initSmoothScroll, prefersReducedMotion } from "@/lib/motion";
 
@@ -75,8 +76,10 @@ function Index() {
       <BackgroundVideo active={introDone} soundOn={soundOn} onSoundChange={setSoundOn} />
       {!introDone && <Intro onDone={finishIntro} soundOn={soundOn} onSoundChange={setSoundOn} />}
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-4 py-3">
           <span className="font-display text-xl tracking-widest text-gold">KL</span>
+          <VisitorCounter />
+          <span aria-hidden className="justify-self-end" />
         </div>
       </header>
 

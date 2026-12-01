@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiTrapRouteImport } from './routes/api/trap'
+import { Route as ApiVisitsRouteImport } from './routes/api/visits'
 import { Route as ApiDlTokenRouteImport } from './routes/api/dl.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const ApiTrapRoute = ApiTrapRouteImport.update({
   path: '/api/trap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVisitsRoute = ApiVisitsRouteImport.update({
+  id: '/api/visits',
+  path: '/api/visits',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDlTokenRoute = ApiDlTokenRouteImport.update({
   id: '/api/dl/$token',
   path: '/api/dl/$token',
@@ -32,30 +38,34 @@ const ApiDlTokenRoute = ApiDlTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/trap': typeof ApiTrapRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/api/dl/$token': typeof ApiDlTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/trap': typeof ApiTrapRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/api/dl/$token': typeof ApiDlTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/trap': typeof ApiTrapRoute
+  '/api/visits': typeof ApiVisitsRoute
   '/api/dl/$token': typeof ApiDlTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/trap' | '/api/dl/$token'
+  fullPaths: '/' | '/api/trap' | '/api/visits' | '/api/dl/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/trap' | '/api/dl/$token'
-  id: '__root__' | '/' | '/api/trap' | '/api/dl/$token'
+  to: '/' | '/api/trap' | '/api/visits' | '/api/dl/$token'
+  id: '__root__' | '/' | '/api/trap' | '/api/visits' | '/api/dl/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiTrapRoute: typeof ApiTrapRoute
+  ApiVisitsRoute: typeof ApiVisitsRoute
   ApiDlTokenRoute: typeof ApiDlTokenRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/visits': {
+      id: '/api/visits'
+      path: '/api/visits'
+      fullPath: '/api/visits'
+      preLoaderRoute: typeof ApiVisitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/dl/$token': {
       id: '/api/dl/$token'
       path: '/api/dl/$token'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiTrapRoute: ApiTrapRoute,
+  ApiVisitsRoute: ApiVisitsRoute,
   ApiDlTokenRoute: ApiDlTokenRoute,
 }
 export const routeTree = rootRouteImport
