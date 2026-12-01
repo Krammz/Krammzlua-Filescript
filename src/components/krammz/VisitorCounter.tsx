@@ -24,23 +24,23 @@ async function fetchVisits(count: boolean): Promise<VisitsResponse> {
 const TAP_MOTION_CSS = `
 @keyframes visitor-pill-pop {
   0% { transform: scale(1); }
-  35% { transform: scale(1.12); }
-  70% { transform: scale(0.94); }
+  30% { transform: scale(1.28); }
+  60% { transform: scale(0.9); }
   100% { transform: scale(1); }
 }
 @keyframes visitor-eye-wink {
   0% { transform: scale(1) rotate(0deg); }
-  40% { transform: scale(1.35) rotate(-12deg); }
+  40% { transform: scale(1.5) rotate(-18deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
 @keyframes visitor-count-jump {
   0% { transform: translateY(0) scale(1); }
-  40% { transform: translateY(-3px) scale(1.25); }
+  40% { transform: translateY(-5px) scale(1.4); }
   100% { transform: translateY(0) scale(1); }
 }
 @keyframes visitor-ripple {
-  0% { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(1.9); opacity: 0; }
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .visitor-pop, .visitor-eye, .visitor-count, .visitor-ripple { animation: none !important; }
@@ -107,8 +107,8 @@ export function VisitorCounter() {
         type="button"
         onPointerDown={onTap}
         onKeyDown={onKeyTap}
-        className="visitor-pop relative inline-flex touch-manipulation cursor-pointer select-none items-center gap-1.5 rounded-full border border-primary/60 bg-background/80 px-3 py-1 text-xs font-semibold text-primary shadow-gold backdrop-blur transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 active:scale-90"
-        style={pops > 0 ? { animation: "visitor-pill-pop 0.45s ease" } : undefined}
+        className="visitor-pop relative inline-flex touch-manipulation cursor-pointer select-none items-center gap-1.5 rounded-full border border-primary/60 bg-background/80 px-3 py-1 text-xs font-semibold text-primary shadow-gold backdrop-blur transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 active:scale-85"
+        style={pops > 0 ? { animation: "visitor-pill-pop 0.7s ease" } : undefined}
         title="Jumlah pengunjung website ini"
         aria-label={`Jumlah pengunjung website ini: ${text}`}
       >
@@ -117,21 +117,21 @@ export function VisitorCounter() {
             key={`ripple-${pops}`}
             aria-hidden
             className="visitor-ripple pointer-events-none absolute inset-0 rounded-full border-2 border-primary/70"
-            style={{ animation: "visitor-ripple 0.6s ease-out forwards" }}
+            style={{ animation: "visitor-ripple 0.9s ease-out forwards" }}
           />
         )}
         <span
           key={`eye-${pops}`}
           aria-hidden
           className="visitor-eye inline-flex"
-          style={pops > 0 ? { animation: "visitor-eye-wink 0.45s ease" } : undefined}
+          style={pops > 0 ? { animation: "visitor-eye-wink 0.7s ease" } : undefined}
         >
           <Eye className="h-4 w-4" aria-hidden />
         </span>
         <span
           key={`count-${pops}`}
           className="visitor-count inline-block"
-          style={pops > 0 ? { animation: "visitor-count-jump 0.45s ease" } : undefined}
+          style={pops > 0 ? { animation: "visitor-count-jump 0.7s ease" } : undefined}
         >
           {text}
         </span>
